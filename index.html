@@ -79,7 +79,7 @@
         SB
       </div>
       <div class="min-w-0">
-        <div class="font-bold text-sm tracking-wide truncate text-white">SIPENA BALEHARJO</div>
+        <div class="font-bold text-sm tracking-wide truncate text-white">SIPENA APBDes</div>
         <div class="text-[11px] text-[#b9d6c5] truncate">APBDes &amp; Perdes Digital</div>
       </div>
     </div>
@@ -114,11 +114,11 @@
       <div id="syncBadge" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#fdf2d6] border border-[#e3a62b]/40 text-[#6b4a00] text-xs font-semibold">
         <span id="syncText">Siap digunakan</span>
       </div>
-      <!-- Tombol Pengaturan API -->
-      <button onclick="openSettings()" title="Pengaturan Google Apps Script" class="w-10 h-10 rounded-xl border border-[#dce5df] bg-white hover:bg-[#f3f6f4] flex items-center justify-center text-[#132a24] transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-          <path d="M12 15a3 3 0 100-6 3 3 0 000 6z"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>
-        </svg>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main id="app" class="flex-1 flex flex-col md:ml-64 p-4 md:p-6 pb-24 md:pb-6 max-w-full overflow-x-hidden"></main>
       </button>
     </div>
   </header>
@@ -396,12 +396,16 @@
     }
 
     function toggleGroup(id) {
-      state.openGroups[id] = !state.openGroups[id];
+      const willOpen = !state.openGroups[id];
+      Object.keys(state.openGroups).forEach(k => { state.openGroups[k] = false; });
+      if (willOpen) state.openGroups[id] = true;
       renderNav();
     }
 
     function go(viewId) {
       state.view = viewId;
+      // Tutup semua grup terlebih dahulu, lalu buka hanya grup yang berisi menu aktif
+      Object.keys(state.openGroups).forEach(k => { state.openGroups[k] = false; });
       MENU_GROUPS.forEach(g => {
         if (g.items && g.items.some(i => i[0] === viewId)) state.openGroups[g.id] = true;
       });
@@ -483,62 +487,70 @@
     function viewHome(s) {
       const pctOp = s.totBel ? ((s.totOp / s.totBel) * 100).toFixed(1) : '0.0';
       return `${toolbar()}
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
-          <div class="rounded-2xl bg-gradient-to-br from-[#0f6b57] to-[#09473a] text-white p-5 shadow-md">
-            <div class="text-xs text-[#cde8dc] font-medium">Total Pendapatan ${state.tahun}</div>
-            <div class="text-2xl font-extrabold mt-1">${rp(s.totPend)}</div>
-          </div>
-          <div class="rounded-2xl bg-white border border-[#dce5df] p-5 shadow-sm">
-            <div class="text-xs text-[#5c7068] font-medium">Total Belanja Desa</div>
-            <div class="text-2xl font-extrabold text-[#132a24] mt-1">${rp(s.totBel)}</div>
-          </div>
-          <div class="rounded-2xl bg-white border border-[#dce5df] p-5 shadow-sm">
-            <div class="text-xs text-[#5c7068] font-medium">Pembiayaan Netto</div>
-            <div class="text-2xl font-extrabold text-[#0f6b57] mt-1">${rp(s.netto)}</div>
-          </div>
-          <div class="rounded-2xl bg-[#fdf2d6] border border-[#e3a62b]/50 p-5 shadow-sm">
-            <div class="text-xs text-[#6b4a00] font-medium">SiLPA / Sisa Anggaran</div>
-            <div class="text-2xl font-extrabold text-[#6b4a00] mt-1">${rp(s.silpa)}</div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <div class="lg:col-span-2 bg-white border border-[#dce5df] rounded-2xl p-5 shadow-sm">
-            <h2 class="font-bold text-[#132a24] mb-3">Akses Cepat Modul</h2>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <button onclick="go('pend')" class="text-left p-4 rounded-xl border border-[#dce5df] hover:border-[#e3a62b] hover:bg-[#fdf2d6]/40 transition">
-                <div class="w-9 h-9 rounded-lg bg-[#e1f2ea] text-[#0f6b57] flex items-center justify-center mb-2 font-bold">1</div>
-                <div class="font-bold text-sm">Rancangan APBDes</div>
-                <div class="text-xs text-[#5c7068] mt-0.5">Pendapatan, Pembiayaan, Belanja &amp; Ringkasan</div>
-              </button>
-              <button onclick="go('rdes')" class="text-left p-4 rounded-xl border border-[#dce5df] hover:border-[#e3a62b] hover:bg-[#fdf2d6]/40 transition">
-                <div class="w-9 h-9 rounded-lg bg-[#fdf2d6] text-[#6b4a00] flex items-center justify-center mb-2 font-bold">2</div>
-                <div class="font-bold text-sm">Rancangan Perdes</div>
-                <div class="text-xs text-[#5c7068] mt-0.5">Perdes, Perkades, BPD &amp; Proporsi Belanja</div>
-              </button>
-              <button onclick="go('l1a')" class="text-left p-4 rounded-xl border border-[#dce5df] hover:border-[#e3a62b] hover:bg-[#fdf2d6]/40 transition">
-                <div class="w-9 h-9 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center mb-2 font-bold">3</div>
-                <div class="font-bold text-sm">Lampiran Perdes</div>
-                <div class="text-xs text-[#5c7068] mt-0.5">Lampiran 1a, 1b, 1c &amp; Infografis</div>
-              </button>
+        <div class="flex-1 flex flex-col gap-5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="rounded-2xl bg-gradient-to-br from-[#0f6b57] to-[#09473a] text-white p-5 shadow-md">
+              <div class="text-xs text-[#cde8dc] font-medium">Total Pendapatan ${state.tahun}</div>
+              <div class="text-2xl font-extrabold mt-1">${rp(s.totPend)}</div>
+            </div>
+            <div class="rounded-2xl bg-white border border-[#dce5df] p-5 shadow-sm">
+              <div class="text-xs text-[#5c7068] font-medium">Total Belanja Desa</div>
+              <div class="text-2xl font-extrabold text-[#132a24] mt-1">${rp(s.totBel)}</div>
+            </div>
+            <div class="rounded-2xl bg-white border border-[#dce5df] p-5 shadow-sm">
+              <div class="text-xs text-[#5c7068] font-medium">Pembiayaan Netto</div>
+              <div class="text-2xl font-extrabold text-[#0f6b57] mt-1">${rp(s.netto)}</div>
+            </div>
+            <div class="rounded-2xl bg-[#fdf2d6] border border-[#e3a62b]/50 p-5 shadow-sm">
+              <div class="text-xs text-[#6b4a00] font-medium">SiLPA / Sisa Anggaran</div>
+              <div class="text-2xl font-extrabold text-[#6b4a00] mt-1">${rp(s.silpa)}</div>
             </div>
           </div>
 
-          <div class="bg-white border border-[#dce5df] rounded-2xl p-5 shadow-sm flex flex-col justify-between">
-            <div>
-              <h2 class="font-bold text-[#132a24] mb-1">Proporsi Belanja Operasional</h2>
-              <p class="text-xs text-[#5c7068]">Batas maksimal sesuai ketentuan adalah <b>30%</b></p>
-              <div class="mt-4">
-                <div class="flex justify-between text-xs font-bold mb-1.5">
-                  <span>Operasional</span>
-                  <span class="${Number(pctOp) > 30 ? 'text-[#b9382c]' : 'text-[#0f6b57]'}">${pctOp}%</span>
-                </div>
-                <div class="h-3 rounded-full bg-[#e6ece8] overflow-hidden">
-                  <div class="h-full rounded-full transition-all ${Number(pctOp) > 30 ? 'bg-[#b9382c]' : 'bg-[#0f6b57]'}" style="width:${Math.min(100, Number(pctOp))}%"></div>
-                </div>
+          <div class="flex-1 grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="lg:col-span-2 bg-white border border-[#dce5df] rounded-2xl p-5 shadow-sm flex flex-col">
+              <h2 class="font-bold text-[#132a24] mb-3">Akses Cepat Modul</h2>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 flex-1">
+                <button onclick="go('pend')" class="text-left p-4 rounded-xl border border-[#dce5df] hover:border-[#e3a62b] hover:bg-[#fdf2d6]/40 transition flex flex-col justify-between">
+                  <div>
+                    <div class="w-9 h-9 rounded-lg bg-[#e1f2ea] text-[#0f6b57] flex items-center justify-center mb-3 font-bold">1</div>
+                    <div class="font-bold text-sm">Rancangan APBDes</div>
+                    <div class="text-xs text-[#5c7068] mt-1">Pendapatan, Pembiayaan, Belanja &amp; Ringkasan</div>
+                  </div>
+                </button>
+                <button onclick="go('rdes')" class="text-left p-4 rounded-xl border border-[#dce5df] hover:border-[#e3a62b] hover:bg-[#fdf2d6]/40 transition flex flex-col justify-between">
+                  <div>
+                    <div class="w-9 h-9 rounded-lg bg-[#fdf2d6] text-[#6b4a00] flex items-center justify-center mb-3 font-bold">2</div>
+                    <div class="font-bold text-sm">Rancangan Perdes</div>
+                    <div class="text-xs text-[#5c7068] mt-1">Perdes, Perkades, BPD &amp; Proporsi Belanja</div>
+                  </div>
+                </button>
+                <button onclick="go('l1a')" class="text-left p-4 rounded-xl border border-[#dce5df] hover:border-[#e3a62b] hover:bg-[#fdf2d6]/40 transition flex flex-col justify-between">
+                  <div>
+                    <div class="w-9 h-9 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center mb-3 font-bold">3</div>
+                    <div class="font-bold text-sm">Lampiran Perdes</div>
+                    <div class="text-xs text-[#5c7068] mt-1">Lampiran 1a, 1b, 1c &amp; Infografis</div>
+                  </div>
+                </button>
               </div>
             </div>
-            <button onclick="go('prop')" class="mt-4 w-full py-2 rounded-xl bg-[#f3f6f4] hover:bg-[#dce5df] text-xs font-bold text-[#132a24] transition">Lihat Detail Evaluasi</button>
+
+            <div class="bg-white border border-[#dce5df] rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+              <div>
+                <h2 class="font-bold text-[#132a24] mb-1">Proporsi Belanja Operasional</h2>
+                <p class="text-xs text-[#5c7068]">Batas maksimal sesuai ketentuan adalah <b>30%</b></p>
+                <div class="mt-6">
+                  <div class="flex justify-between text-xs font-bold mb-1.5">
+                    <span>Operasional</span>
+                    <span class="${Number(pctOp) > 30 ? 'text-[#b9382c]' : 'text-[#0f6b57]'}">${pctOp}%</span>
+                  </div>
+                  <div class="h-3 rounded-full bg-[#e6ece8] overflow-hidden">
+                    <div class="h-full rounded-full transition-all ${Number(pctOp) > 30 ? 'bg-[#b9382c]' : 'bg-[#0f6b57]'}" style="width:${Math.min(100, Number(pctOp))}%"></div>
+                  </div>
+                </div>
+              </div>
+              <button onclick="go('prop')" class="mt-4 w-full py-2.5 rounded-xl bg-[#f3f6f4] hover:bg-[#dce5df] text-xs font-bold text-[#132a24] transition">Lihat Detail Evaluasi</button>
+            </div>
           </div>
         </div>`;
     }
