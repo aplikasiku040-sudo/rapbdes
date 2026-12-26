@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>SIPENA — Rancangan APBDes &amp; Perdes</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f3f6f4;
+      --surface: #ffffff;
+      --text: #132a24;
+      --muted: #5c7068;
+      --line: #dce5df;
+      --primary: #0f6b57;
+      --primary-dark: #09473a;
+      --accent: #e3a62b;
+      --accent-soft: #fdf2d6;
+      --danger: #b9382c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      margin: 0;
+    }
+    /* Sidebar & Bottom Sheet Transitions */
+    .sidebar {
+      transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), width 0.2s ease;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #c1d0c7; border-radius: 99px; }
+    /* Print Styles */
+    @media print {
+      @page { size: A4 landscape; margin: 12mm; }
+      body { background: #fff !important; color: #000 !important; }
+      .no-print { display: none !important; }
+      main { margin-left: 0 !important; padding: 0 !important; }
+      .print-card { border: none !important; box-shadow: none !important; padding: 0 !important; }
+      table { font-size: 10px !important; }
+      th, td { border: 1px solid #000 !important; padding: 4px 6px !important; color: #000 !important; }
+      .doc-paper { border: none !important; box-shadow: none !important; padding: 0 !important; font-family: "Times New Roman", serif !important; font-size: 12pt !important; }
+    }
+    /* Doc Paper Preview */
+    .doc-paper {
+      font-family: "Bookman Old Style", Georgia, "Times New Roman", serif;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+  <!-- Backdrop untuk menu mobile -->
+  <div id="scrim" class="fixed inset-0 bg-slate-900/40 backdrop-blur-[2px] z-30 hidden transition-opacity no-print" onclick="closeMobileMenu()"></div>
+
+  <!-- SIDEBAR (Desktop: Samping Kiri | Mobile: Bottom Sheet) -->
+  <aside id="sidebar" class="sidebar fixed z-40 bg-[#09473a] text-[#e9f4ee] flex flex-col no-print
+    md:inset-y-0 md:left-0 md:w-64 md:translate-y-0 md:rounded-none md:border-r md:border-[#125d4d]
+    inset-x-0 bottom-0 max-h-[82vh] rounded-t-3xl translate-y-full pb-20 md:pb-0 shadow-2xl md:shadow-none">
+    
+    <!-- Mobile Sheet Handle -->
+    <div class="md:hidden flex items-center justify-between px-5 pt-4 pb-2 relative">
+      <div class="absolute top-2 left-1/2 -translate-x-1/2 w-10 h-1 rounded-full bg-white/30"></div>
+      <span class="text-xs font-bold tracking-wider uppercase text-[#ffd76a]">Menu Navigasi</span>
+      <button onclick="closeMobileMenu()" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-white" aria-label="Tutup Menu">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+
+    <!-- Brand (Desktop) -->
+    <div class="hidden md:flex items-center gap-3 px-5 h-[72px] border-b border-white/10 shrink-0">
+      <div class="w-10 h-10 rounded-xl bg-[#e3a62b] text-[#3a2a00] font-extrabold flex items-center justify-center text-lg shadow-md">
+        SB
+      </div>
+      <div class="min-w-0">
+        <div class="font-bold text-sm tracking-wide truncate text-white">SIPENA BALEHARJO</div>
+        <div class="text-[11px] text-[#b9d6c5] truncate">APBDes &amp; Perdes Digital</div>
+      </div>
+    </div>
+
+    <!-- Navigation Links -->
+    <nav id="sideNav" class="flex-1 overflow-y-auto px-3 py-4 space-y-1.5"></nav>
+
+    <!-- Status Koneksi Apps Script -->
+    <div class="px-4 py-3 border-t border-white/10 text-[11px] text-[#b9d6c5] flex items-center justify-between">
+      <div class="flex items-center gap-2 min-w-0">
+        <span id="connDot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+        <span id="connText" class="truncate">Mode Lokal (Demo)</span>
+      </div>
+      <button onclick="openSettings()" class="text-[#ffd76a] hover:underline font-semibold shrink-0">API</button>
+    </div>
+  </aside>
+
+  <!-- TOP HEADER -->
+  <header class="sticky top-0 z-20 h-[72px] bg-white/95 backdrop-blur border-b border-[#dce5df] md:ml-64 px-4 md:px-6 flex items-center justify-between gap-3 no-print">
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="md:hidden w-9 h-9 rounded-xl bg-[#0f6b57] text-[#ffd76a] font-extrabold flex items-center justify-center text-sm shrink-0">
+        SB
+      </div>
+      <div class="min-w-0">
+        <h1 id="pageTitle" class="text-lg md:text-xl font-extrabold text-[#0f6b57] truncate tracking-tight">Ringkasan APBDes</h1>
+        <p class="text-xs text-[#5c7068] truncate">Sistem Informasi Perencanaan Desa Baleharjo</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0">
+      <!-- Status Badge -->
+      <div id="syncBadge" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#fdf2d6] border border-[#e3a62b]/40 text-[#6b4a00] text-xs font-semibold">
+        <span id="syncText">Siap digunakan</span>
+      </div>
+      <!-- Tombol Pengaturan API -->
+      <button onclick="openSettings()" title="Pengaturan Google Apps Script" class="w-10 h-10 rounded-xl border border-[#dce5df] bg-white hover:bg-[#f3f6f4] flex items-center justify-center text-[#132a24] transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+          <path d="M12 15a3 3 0 100-6 3 3 0 000 6z"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main id="app" class="flex-1 md:ml-64 p-4 md:p-6 pb-24 md:pb-10 max-w-full overflow-x-hidden"></main>
+
+  <!-- BOTTOM NAVIGATION (Khusus HP) -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 h-[68px] bg-white border-t border-[#dce5df] shadow-[0_-6px_20px_rgba(9,71,58,0.08)] flex items-center justify-around px-2 no-print">
+    <button onclick="go('home')" id="bnav-home" class="flex flex-col items-center justify-center gap-0.5 w-20 h-14 rounded-2xl text-[#5c7068] text-[11px] font-semibold transition">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5M5 9.5V20h5v-6h4v6h5V9.5"/></svg>
+      <span>Beranda</span>
+    </button>
+    <button onclick="go('pend')" id="bnav-rapb" class="flex flex-col items-center justify-center gap-0.5 w-20 h-14 rounded-2xl text-[#5c7068] text-[11px] font-semibold transition">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+      <span>APBDes</span>
+    </button>
+    <button onclick="go('rdes')" id="bnav-rpd" class="flex flex-col items-center justify-center gap-0.5 w-20 h-14 rounded-2xl text-[#5c7068] text-[11px] font-semibold transition">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/></svg>
+      <span>Perdes</span>
+    </button>
+    <button onclick="toggleMobileMenu()" id="bnav-menu" class="flex flex-col items-center justify-center gap-0.5 w-20 h-14 rounded-2xl text-[#5c7068] text-[11px] font-semibold transition">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
+      <span>Menu</span>
+    </button>
+  </nav>
+
+  <!-- MODAL FORM -->
+  <dialog id="modal" class="rounded-2xl p-0 w-[min(560px,94vw)] max-h-[90vh] shadow-2xl border-0 backdrop:bg-slate-900/50 backdrop:backdrop-blur-[2px]"></dialog>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-xl bg-[#09473a] text-white text-sm font-medium shadow-xl hidden pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 1. KONFIGURASI MENU & SUB-MENU (HANYA Rancangan APBDes, Perdes, Lampiran)
+    // =========================================================================
+    const MENU_GROUPS = [
+      { id: 'home', label: 'Beranda', icon: '<path d="M3 10.5L12 3l9 7.5M5 9.5V20h5v-6h4v6h5V9.5"/>' },
+      {
+        id: 'rapb', label: 'Rancangan APBDes',
+        icon: '<path d="M12 2v20M17 6H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/>',
+        items: [
+          ['pend', 'Pendapatan Desa'],
+          ['pemb', 'Pembiayaan Desa'],
+          ['bel',  'RAB 2 - Belanja'],
+          ['rak',  'RAK - Pencairan Dana'],
+          ['rgk',  'Ringkasan 1a'],
+          ['apbd', 'Ringkasan 1b']
+        ]
+      },
+      {
+        id: 'rpd', label: 'Rancangan Perdes',
+        icon: '<path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/>',
+        items: [
+          ['rdes', 'Rancangan Perdes'],
+          ['rkd',  'Rancangan Perkades'],
+          ['bpa',  'Musyawarah BPD'],
+          ['prop', 'Proporsi Belanja']
+        ]
+      },
+      {
+        id: 'lamp', label: 'Lampiran Perdes',
+        icon: '<path d="M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6"/>',
+        items: [
+          ['l1a', 'Lampiran 1a - APBDes'],
+          ['l1b', 'Lampiran 1b - Per Bidang'],
+          ['l1c', 'Lampiran 1c - Penjabaran'],
+          ['ifg', 'Infografis APBDes']
+        ]
+      }
+    ];
+
+    const TITLES = {
+      home: 'Beranda Ringkasan',
+      pend: 'Pendapatan Desa', pemb: 'Pembiayaan Desa', bel: 'RAB 2 - Belanja per Sumber Dana',
+      rak: 'RAK - Rencana Pencairan Dana', rgk: 'Ringkasan APBDes 1a', apbd: 'Ringkasan APBDes 1b',
+      rdes: 'Rancangan Peraturan Desa', rkd: 'Rancangan Peraturan Kepala Desa',
+      bpa: 'Musyawarah BPD (Rancangan APBDes)', prop: 'Proporsi Belanja (Batas 30%)',
+      l1a: 'Lampiran 1a — APBDes', l1b: 'Lampiran 1b — Per Bidang',
+      l1c: 'Lampiran 1c — Penjabaran', ifg: 'Infografis APBDes'
+    };
+
+    const SUMBER_DANA = [
+      ['DDS', 'Dana Desa'],
+      ['ADD', 'Alokasi Dana Desa'],
+      ['PBH', 'Bagi Hasil Pajak & Retribusi'],
+      ['PAD', 'Pendapatan Asli Desa'],
+      ['PBK', 'Bantuan Keuangan Kab/Kota'],
+      ['PBP', 'Bantuan Keuangan Provinsi'],
+      ['DLL', 'Pendapatan Lain-lain']
+    ];
+
+    const BIDANG = {
+      '01': 'Penyelenggaraan Pemerintahan Desa',
+      '02': 'Pelaksanaan Pembangunan Desa',
+      '03': 'Pembinaan Kemasyarakatan',
+      '04': 'Pemberdayaan Masyarakat',
+      '05': 'Penanggulangan Bencana & Mendesak'
+    };
+
+    // =========================================================================
+    // 2. STATE APLIKASI & DATA CONTOH (Akan tersinkron ke Google Apps Script)
+    // =========================================================================
+    let state = {
+      view: 'home',
+      tahun: 2027,
+      versi: 1,
+      openGroups: { rapb: true, rpd: false, lamp: false },
+      gasUrl: localStorage.getItem('sipena_gas_url') || 'https://script.google.com/macros/s/AKfycbxvE04RXa58W4ojvj7FB8Nacqo5G7avHDfejCstgJA6Lfbzww4CwZ2CxaGNXbfz15Hn/exec',
+      desa: { nama: 'BALEHARJO', kec: 'SUKODONO', kab: 'SRAGEN', kades: 'ANDHI AFFENDHI', sekdes: 'MUHAMAD NURYATIN' },
+      pend: [
+        { id: 'P1', tahun: 2027, versi: 1, rek: '4.1.2.01', uraian: 'Pengelolaan Tanah Kas Desa', sumber: 'PAD', volume: 1, satuan: 'Tahun', harga: 85000000 },
+        { id: 'P2', tahun: 2027, versi: 1, rek: '4.2.1.01', uraian: 'Dana Desa (APBN)', sumber: 'DDS', volume: 1, satuan: 'Tahun', harga: 895000000 },
+        { id: 'P3', tahun: 2027, versi: 1, rek: '4.2.3.01', uraian: 'Alokasi Dana Desa (ADD)', sumber: 'ADD', volume: 1, satuan: 'Tahun', harga: 412000000 },
+        { id: 'P4', tahun: 2027, versi: 1, rek: '4.2.2.01', uraian: 'Bagi Hasil Pajak dan Retribusi', sumber: 'PBH', volume: 1, satuan: 'Tahun', harga: 48500000 }
+      ],
+      pemb: [
+        { id: 'M1', tahun: 2027, versi: 1, rek: '6.1.1.01', uraian: 'SiLPA Tahun Sebelumnya (DDS)', sumber: 'DDS', volume: 1, satuan: 'Paket', harga: 25000000 }
+      ],
+      bel: [
+        { id: 'B1', tahun: 2027, versi: 1, bidang: '01', kegiatan: 'Penghasilan Tetap & Tunjangan Kades/Perangkat', rek: '5.1.1.01', uraian: 'Siltap Kepala Desa & Perangkat', sumber: 'ADD', volume: 12, satuan: 'Bulan', harga: 26500000, operasional: true },
+        { id: 'B2', tahun: 2027, versi: 1, bidang: '01', kegiatan: 'Operasional Pemerintah Desa', rek: '5.2.1.01', uraian: 'ATK, Listrik, Internet & Rapat', sumber: 'ADD', volume: 12, satuan: 'Bulan', harga: 4500000, operasional: true },
+        { id: 'B3', tahun: 2027, versi: 1, bidang: '02', kegiatan: 'Pembangunan Jalan Lingkungan', rek: '5.3.5.03', uraian: 'Cor Beton Jalan Dusun Krajan', sumber: 'DDS', volume: 1, satuan: 'Paket', harga: 380000000, operasional: false },
+        { id: 'B4', tahun: 2027, versi: 1, bidang: '02', kegiatan: 'Penyelenggaraan Posyandu', rek: '5.2.1.06', uraian: 'PMT Balita & Insentif Kader', sumber: 'DDS', volume: 12, satuan: 'Bulan', harga: 6500000, operasional: false },
+        { id: 'B5', tahun: 2027, versi: 1, bidang: '04', kegiatan: 'Penguatan Ketahanan Pangan', rek: '5.2.7.05', uraian: 'Bantuan Bibit & Pupuk Pertanian', sumber: 'DDS', volume: 1, satuan: 'Paket', harga: 179000000, operasional: false },
+        { id: 'B6', tahun: 2027, versi: 1, bidang: '05', kegiatan: 'Penanganan Keadaan Mendesak (BLT)', rek: '5.4.1.01', uraian: 'BLT Dana Desa 20 KPM', sumber: 'DDS', volume: 12, satuan: 'Bulan', harga: 6000000, operasional: false }
+      ],
+      doc: {
+        rdesNomor: '05', rdesTgl: '28 Desember 2026',
+        rkdNomor: '06', rkdTgl: '29 Desember 2026',
+        bpdTanggal: '20 Desember 2026', bpdCatatan: 'Rancangan Perdes APBDes telah dibahas bersama BPD dan disepakati untuk ditetapkan menjadi Peraturan Desa.'
+      }
+    };
+
+    // Muat cache lokal bila ada
+    try {
+      const saved = localStorage.getItem('sipena_local_data');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed.pend) state.pend = parsed.pend;
+        if (parsed.pemb) state.pemb = parsed.pemb;
+        if (parsed.bel) state.bel = parsed.bel;
+        if (parsed.doc) state.doc = { ...state.doc, ...parsed.doc };
+      }
+    } catch (e) {}
+
+    // =========================================================================
+    // 3. HELPER & KALKULASI
+    // =========================================================================
+    const $ = s => document.querySelector(s);
+    const rp = n => 'Rp ' + (Number(n) || 0).toLocaleString('id-ID');
+    const num = n => (Number(n) || 0).toLocaleString('id-ID');
+    const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const jml = x => (Number(x.volume) || 0) * (Number(x.harga) || 0);
+
+    function toast(msg) {
+      const t = $('#toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window._t);
+      window._t = setTimeout(() => t.classList.add('hidden'), 2600);
+    }
+
+    function getSummary() {
+      const pendList = state.pend.filter(x => x.tahun === state.tahun && x.versi === state.versi);
+      const pembList = state.pemb.filter(x => x.tahun === state.tahun && x.versi === state.versi);
+      const belList  = state.bel.filter(x => x.tahun === state.tahun && x.versi === state.versi);
+      const totPend = pendList.reduce((a, x) => a + jml(x), 0);
+      const totBel  = belList.reduce((a, x) => a + jml(x), 0);
+      const totPembMasuk = pembList.filter(x => String(x.rek).startsWith('6.1')).reduce((a, x) => a + jml(x), 0);
+      const totPembKeluar = pembList.filter(x => String(x.rek).startsWith('6.2')).reduce((a, x) => a + jml(x), 0);
+      const netto = totPembMasuk - totPembKeluar;
+      const surplus = totPend - totBel;
+      const silpa = surplus + netto;
+      const totOp = belList.filter(x => x.operasional).reduce((a, x) => a + jml(x), 0);
+      return { pendList, pembList, belList, totPend, totBel, totPembMasuk, totPembKeluar, netto, surplus, silpa, totOp };
+    }
+
+    // =========================================================================
+    // 4. INTEGRASI GOOGLE APPS SCRIPT (REST API STORAGE)
+    // =========================================================================
+    function updateConnUI(connected, label) {
+      const dot = $('#connDot'), txt = $('#connText'), sync = $('#syncText');
+      if (dot) dot.className = `w-2 h-2 rounded-full shrink-0 ${connected ? 'bg-emerald-400' : 'bg-amber-400'}`;
+      if (txt) txt.textContent = label || (connected ? 'Terhubung Apps Script' : 'Mode Lokal (Demo)');
+      if (sync) sync.textContent = label || (connected ? 'Tersinkron' : 'Mode Lokal');
+    }
+
+    async function fetchFromGAS() {
+      if (!state.gasUrl) { updateConnUI(false); return; }
+      updateConnUI(true, 'Memuat dari Sheet...');
+      try {
+        const res = await fetch(`${state.gasUrl}?action=getAll`);
+        const json = await res.json();
+        if (json.ok && json.data) {
+          if (json.data.pend) state.pend = json.data.pend;
+          if (json.data.pemb) state.pemb = json.data.pemb;
+          if (json.data.bel) state.bel = json.data.bel;
+          if (json.data.doc) state.doc = { ...state.doc, ...json.data.doc };
+          saveLocal();
+          updateConnUI(true, 'Tersinkron Apps Script');
+          render();
+        }
+      } catch (err) {
+        updateConnUI(false, 'Gagal koneksi API');
+        toast('Gagal memuat dari Apps Script, memakai data lokal.');
+      }
+    }
+
+    function saveLocal() {
+      localStorage.setItem('sipena_local_data', JSON.stringify({
+        pend: state.pend, pemb: state.pemb, bel: state.bel, doc: state.doc
+      }));
+    }
+
+    async function syncToGAS(type, payload) {
+      saveLocal();
+      if (!state.gasUrl) return;
+      updateConnUI(true, 'Menyimpan...');
+      try {
+        await fetch(state.gasUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // menghindari CORS preflight di GAS
+          body: JSON.stringify({ action: 'save', type, data: payload })
+        });
+        updateConnUI(true, 'Tersimpan di Sheet');
+      } catch (err) {
+        updateConnUI(false, 'Offline (Tersimpan Lokal)');
+      }
+    }
+
+    // =========================================================================
+    // 5. NAVIGASI (SIDEBAR & BOTTOM NAV HP)
+    // =========================================================================
+    function renderNav() {
+      const nav = $('#sideNav');
+      let html = '';
+      MENU_GROUPS.forEach(g => {
+        if (!g.items) {
+          const active = state.view === g.id;
+          html += `<button onclick="go('${g.id}')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition ${active ? 'bg-[#e3a62b] text-[#3a2a00]' : 'text-[#e9f4ee] hover:bg-white/10'}">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">${g.icon}</svg>
+            <span>${g.label}</span>
+          </button>`;
+        } else {
+          const isOpen = !!state.openGroups[g.id];
+          const hasActive = g.items.some(i => i[0] === state.view);
+          html += `<div class="space-y-1">
+            <button onclick="toggleGroup('${g.id}')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition ${hasActive ? 'bg-white/15 text-[#ffd76a]' : 'text-[#e9f4ee] hover:bg-white/10'}">
+              <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">${g.icon}</svg>
+              <span class="flex-1 text-left">${g.label}</span>
+              <svg class="w-4 h-4 transition-transform ${isOpen ? 'rotate-90' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+            </button>
+            ${isOpen ? `<div class="ml-5 pl-3 border-l-2 border-white/15 space-y-1 py-0.5">
+              ${g.items.map(([id, label]) => {
+                const subOn = state.view === id;
+                return `<button onclick="go('${id}')" class="w-full text-left px-3 py-2 rounded-lg text-[13px] font-medium transition ${subOn ? 'bg-[#e3a62b] text-[#3a2a00] font-bold' : 'text-[#d3e6dc] hover:bg-white/10 hover:text-white'}">${label}</button>`;
+              }).join('')}
+            </div>` : ''}
+          </div>`;
+        }
+      });
+      nav.innerHTML = html;
+
+      // Highlight Bottom Nav (Mobile)
+      ['home', 'rapb', 'rpd'].forEach(k => {
+        const el = $('#bnav-' + k);
+        if (!el) return;
+        const active = (k === 'home' && state.view === 'home') ||
+          (k === 'rapb' && ['pend','pemb','bel','rak','rgk','apbd'].includes(state.view)) ||
+          (k === 'rpd' && ['rdes','rkd','bpa','prop'].includes(state.view));
+        el.className = `flex flex-col items-center justify-center gap-0.5 w-20 h-14 rounded-2xl text-[11px] font-semibold transition ${active ? 'bg-[#fdf2d6] text-[#0f6b57]' : 'text-[#5c7068]'}`;
+      });
+    }
+
+    function toggleGroup(id) {
+      state.openGroups[id] = !state.openGroups[id];
+      renderNav();
+    }
+
+    function go(viewId) {
+      state.view = viewId;
+      MENU_GROUPS.forEach(g => {
+        if (g.items && g.items.some(i => i[0] === viewId)) state.openGroups[g.id] = true;
+      });
+      closeMobileMenu();
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleMobileMenu() {
+      const sb = $('#sidebar'), sc = $('#scrim');
+      const isOpen = sb.classList.contains('translate-y-0');
+      if (isOpen) closeMobileMenu();
+      else {
+        sb.classList.remove('translate-y-full');
+        sb.classList.add('translate-y-0');
+        sc.classList.remove('hidden');
+      }
+    }
+
+    function closeMobileMenu() {
+      const sb = $('#sidebar'), sc = $('#scrim');
+      sb.classList.add('translate-y-full');
+      sb.classList.remove('translate-y-0');
+      sc.classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 6. TOOLBAR TAHUN & VERSI RANCANGAN
+    // =========================================================================
+    function toolbar(extra = '') {
+      return `<div class="flex flex-wrap items-center gap-2 mb-4 no-print">
+        <select onchange="state.tahun=+this.value;render()" class="px-3.5 py-2 rounded-xl border border-[#dce5df] bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#e3a62b]">
+          <option value="2026" ${state.tahun===2026?'selected':''}>TA 2026</option>
+          <option value="2027" ${state.tahun===2027?'selected':''}>TA 2027</option>
+          <option value="2028" ${state.tahun===2028?'selected':''}>TA 2028</option>
+        </select>
+        <select onchange="state.versi=+this.value;render()" class="px-3.5 py-2 rounded-xl border border-[#dce5df] bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#e3a62b]">
+          <option value="1" ${state.versi===1?'selected':''}>Rancangan Awal</option>
+          <option value="2" ${state.versi===2?'selected':''}>Rancangan Ke-2</option>
+        </select>
+        ${extra}
+        <div class="flex-1"></div>
+        <button onclick="window.print()" class="px-4 py-2 rounded-xl border border-[#dce5df] bg-white hover:bg-[#f3f6f4] text-sm font-semibold text-[#132a24] flex items-center gap-1.5 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6z"/></svg>
+          Cetak / PDF
+        </button>
+      </div>`;
+    }
+
+    // =========================================================================
+    // 7. RENDER HALAMAN
+    // =========================================================================
+    function render() {
+      $('#pageTitle').textContent = TITLES[state.view] || 'SIPENA';
+      renderNav();
+      const s = getSummary();
+      const app = $('#app');
+
+      switch (state.view) {
+        case 'home': app.innerHTML = viewHome(s); break;
+        case 'pend': app.innerHTML = viewTable('pend', 'Pendapatan Desa', s.pendList, s.totPend); break;
+        case 'pemb': app.innerHTML = viewTable('pemb', 'Pembiayaan Desa', s.pembList, s.netto, 'Pembiayaan Netto'); break;
+        case 'bel':  app.innerHTML = viewBelanja(s); break;
+        case 'rak':  app.innerHTML = viewRAK(s); break;
+        case 'rgk':  app.innerHTML = viewRingkasan1a(s); break;
+        case 'apbd': app.innerHTML = viewRingkasan1b(s); break;
+        case 'rdes': app.innerHTML = viewPerdes('rdes', s); break;
+        case 'rkd':  app.innerHTML = viewPerdes('rkd', s); break;
+        case 'bpa':  app.innerHTML = viewBPD(s); break;
+        case 'prop': app.innerHTML = viewProporsi(s); break;
+        case 'l1a':  app.innerHTML = viewRingkasan1a(s, 'LAMPIRAN 1a PERDES APBDes'); break;
+        case 'l1b':  app.innerHTML = viewRingkasan1b(s, 'LAMPIRAN 1b PERDES APBDes PER BIDANG'); break;
+        case 'l1c':  app.innerHTML = viewLampiran1c(s); break;
+        case 'ifg':  app.innerHTML = viewInfografis(s); break;
+        default:     app.innerHTML = viewHome(s);
+      }
+    }
+
+    function viewHome(s) {
+      const pctOp = s.totBel ? ((s.totOp / s.totBel) * 100).toFixed(1) : '0.0';
+      return `${toolbar()}
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+          <div class="rounded-2xl bg-gradient-to-br from-[#0f6b57] to-[#09473a] text-white p-5 shadow-md">
+            <div class="text-xs text-[#cde8dc] font-medium">Total Pendapatan ${state.tahun}</div>
+            <div class="text-2xl font-extrabold mt-1">${rp(s.totPend)}</div>
+          </div>
+          <div class="rounded-2xl bg-white border border-[#dce5df] p-5 shadow-sm">
+            <div class="text-xs text-[#5c7068] font-medium">Total Belanja Desa</div>
+            <div class="text-2xl font-extrabold text-[#132a24] mt-1">${rp(s.totBel)}</div>
+          </div>
+          <div class="rounded-2xl bg-white border border-[#dce5df] p-5 shadow-sm">
+            <div class="text-xs text-[#5c7068] font-medium">Pembiayaan Netto</div>
+            <div class="text-2xl font-extrabold text-[#0f6b57] mt-1">${rp(s.netto)}</div>
+          </div>
+          <div class="rounded-2xl bg-[#fdf2d6] border border-[#e3a62b]/50 p-5 shadow-sm">
+            <div class="text-xs text-[#6b4a00] font-medium">SiLPA / Sisa Anggaran</div>
+            <div class="text-2xl font-extrabold text-[#6b4a00] mt-1">${rp(s.silpa)}</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="lg:col-span-2 bg-white border border-[#dce5df] rounded-2xl p-5 shadow-sm">
+            <h2 class="font-bold text-[#132a24] mb-3">Akses Cepat Modul</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <button onclick="go('pend')" class="text-left p-4 rounded-xl border border-[#dce5df] hover:border-[#e3a62b] hover:bg-[#fdf2d6]/40 transition">
+                <div class="w-9 h-9 rounded-lg bg-[#e1f2ea] text-[#0f6b57] flex items-center justify-center mb-2 font-bold">1</div>
+                <div class="font-bold text-sm">Rancangan APBDes</div>
+                <div class="text-xs text-[#5c7068] mt-0.5">Pendapatan, Pembiayaan, Belanja &amp; Ringkasan</div>
+              </button>
+              <button onclick="go('rdes')" class="text-left p-4 rounded-xl border border-[#dce5df] hover:border-[#e3a62b] hover:bg-[#fdf2d6]/40 transition">
+                <div class="w-9 h-9 rounded-lg bg-[#fdf2d6] text-[#6b4a00] flex items-center justify-center mb-2 font-bold">2</div>
+                <div class="font-bold text-sm">Rancangan Perdes</div>
+                <div class="text-xs text-[#5c7068] mt-0.5">Perdes, Perkades, BPD &amp; Proporsi Belanja</div>
+              </button>
+              <button onclick="go('l1a')" class="text-left p-4 rounded-xl border border-[#dce5df] hover:border-[#e3a62b] hover:bg-[#fdf2d6]/40 transition">
+                <div class="w-9 h-9 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center mb-2 font-bold">3</div>
+                <div class="font-bold text-sm">Lampiran Perdes</div>
+                <div class="text-xs text-[#5c7068] mt-0.5">Lampiran 1a, 1b, 1c &amp; Infografis</div>
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-white border border-[#dce5df] rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+            <div>
+              <h2 class="font-bold text-[#132a24] mb-1">Proporsi Belanja Operasional</h2>
+              <p class="text-xs text-[#5c7068]">Batas maksimal sesuai ketentuan adalah <b>30%</b></p>
+              <div class="mt-4">
+                <div class="flex justify-between text-xs font-bold mb-1.5">
+                  <span>Operasional</span>
+                  <span class="${Number(pctOp) > 30 ? 'text-[#b9382c]' : 'text-[#0f6b57]'}">${pctOp}%</span>
+                </div>
+                <div class="h-3 rounded-full bg-[#e6ece8] overflow-hidden">
+                  <div class="h-full rounded-full transition-all ${Number(pctOp) > 30 ? 'bg-[#b9382c]' : 'bg-[#0f6b57]'}" style="width:${Math.min(100, Number(pctOp))}%"></div>
+                </div>
+              </div>
+            </div>
+            <button onclick="go('prop')" class="mt-4 w-full py-2 rounded-xl bg-[#f3f6f4] hover:bg-[#dce5df] text-xs font-bold text-[#132a24] transition">Lihat Detail Evaluasi</button>
+          </div>
+        </div>`;
+    }
+
+    function viewTable(kind, title, rows, total, totalLabel = 'TOTAL') {
+      return `${toolbar(`<button onclick="openForm('${kind}')" class="px-4 py-2 rounded-xl bg-[#0f6b57] hover:bg-[#09473a] text-white text-sm font-semibold shadow-sm transition">+ Tambah ${kind==='pend'?'Pendapatan':'Pembiayaan'}</button>`)}
+        <div class="bg-white border border-[#dce5df] rounded-2xl overflow-hidden shadow-sm print-card">
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm border-collapse min-w-[640px]">
+              <thead class="bg-[#f3f6f4] text-[#5c7068] text-xs uppercase">
+                <tr>
+                  <th class="px-4 py-3 text-left font-bold">Kode Rek</th>
+                  <th class="px-4 py-3 text-left font-bold">Uraian</th>
+                  <th class="px-4 py-3 text-left font-bold">Sumber</th>
+                  <th class="px-4 py-3 text-right font-bold">Volume</th>
+                  <th class="px-4 py-3 text-right font-bold">Harga Satuan</th>
+                  <th class="px-4 py-3 text-right font-bold">Jumlah</th>
+                  <th class="px-4 py-3 text-center font-bold no-print">Aksi</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[#dce5df]">
+                ${rows.length ? rows.map(r => `
+                  <tr class="hover:bg-[#f8faf9]">
+                    <td class="px-4 py-3 font-mono text-xs font-semibold text-[#0f6b57]">${esc(r.rek)}</td>
+                    <td class="px-4 py-3 font-medium">${esc(r.uraian)}</td>
+                    <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#fdf2d6] text-[#6b4a00]">${esc(r.sumber)}</span></td>
+                    <td class="px-4 py-3 text-right">${num(r.volume)} ${esc(r.satuan)}</td>
+                    <td class="px-4 py-3 text-right whitespace-nowrap">${rp(r.harga)}</td>
+                    <td class="px-4 py-3 text-right font-bold whitespace-nowrap">${rp(jml(r))}</td>
+                    <td class="px-4 py-3 text-center whitespace-nowrap no-print">
+                      <button onclick="openForm('${kind}','${r.id}')" class="px-2 py-1 text-xs font-semibold text-[#0f6b57] hover:bg-[#e1f2ea] rounded-lg">Ubah</button>
+                      <button onclick="deleteItem('${kind}','${r.id}')" class="px-2 py-1 text-xs font-semibold text-[#b9382c] hover:bg-red-50 rounded-lg">Hapus</button>
+                    </td>
+                  </tr>`).join('') : `<tr><td colspan="7" class="px-4 py-10 text-center text-[#5c7068]">Belum ada data ${title.toLowerCase()} pada tahun ${state.tahun}.</td></tr>`}
+              </tbody>
+              <tfoot class="bg-[#09473a] text-white font-bold">
+                <tr>
+                  <td colspan="5" class="px-4 py-3 text-right">${totalLabel.toUpperCase()}</td>
+                  <td class="px-4 py-3 text-right whitespace-nowrap">${rp(total)}</td>
+                  <td class="no-print"></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>`;
+    }
+
+    function viewBelanja(s) {
+      return `${toolbar(`<button onclick="openForm('bel')" class="px-4 py-2 rounded-xl bg-[#0f6b57] hover:bg-[#09473a] text-white text-sm font-semibold shadow-sm transition">+ Tambah Belanja</button>`)}
+        <div class="bg-white border border-[#dce5df] rounded-2xl overflow-hidden shadow-sm print-card">
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm border-collapse min-w-[780px]">
+              <thead class="bg-[#f3f6f4] text-[#5c7068] text-xs uppercase">
+                <tr>
+                  <th class="px-4 py-3 text-left font-bold">Bidang</th>
+                  <th class="px-4 py-3 text-left font-bold">Kegiatan &amp; Uraian</th>
+                  <th class="px-4 py-3 text-left font-bold">Rekening</th>
+                  <th class="px-4 py-3 text-left font-bold">Sumber</th>
+                  <th class="px-4 py-3 text-right font-bold">Vol</th>
+                  <th class="px-4 py-3 text-right font-bold">Jumlah</th>
+                  <th class="px-4 py-3 text-center font-bold no-print">Aksi</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[#dce5df]">
+                ${s.belList.length ? s.belList.map(r => `
+                  <tr class="hover:bg-[#f8faf9]">
+                    <td class="px-4 py-3 text-xs font-semibold text-[#5c7068]">${esc(r.bidang)}</td>
+                    <td class="px-4 py-3">
+                      <div class="font-bold text-[#132a24]">${esc(r.kegiatan)}</div>
+                      <div class="text-xs text-[#5c7068]">${esc(r.uraian)} ${r.operasional ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-slate-100 text-[10px] font-bold">BOP</span>' : ''}</div>
+                    </td>
+                    <td class="px-4 py-3 font-mono text-xs text-[#0f6b57]">${esc(r.rek)}</td>
+                    <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#e1f2ea] text-[#0f6b57]">${esc(r.sumber)}</span></td>
+                    <td class="px-4 py-3 text-right whitespace-nowrap">${num(r.volume)} ${esc(r.satuan)}</td>
+                    <td class="px-4 py-3 text-right font-bold whitespace-nowrap">${rp(jml(r))}</td>
+                    <td class="px-4 py-3 text-center whitespace-nowrap no-print">
+                      <button onclick="openForm('bel','${r.id}')" class="px-2 py-1 text-xs font-semibold text-[#0f6b57] hover:bg-[#e1f2ea] rounded-lg">Ubah</button>
+                      <button onclick="deleteItem('bel','${r.id}')" class="px-2 py-1 text-xs font-semibold text-[#b9382c] hover:bg-red-50 rounded-lg">Hapus</button>
+                    </td>
+                  </tr>`).join('') : `<tr><td colspan="7" class="px-4 py-10 text-center text-[#5c7068]">Belum ada rincian belanja.</td></tr>`}
+              </tbody>
+              <tfoot class="bg-[#09473a] text-white font-bold">
+                <tr>
+                  <td colspan="5" class="px-4 py-3 text-right">TOTAL BELANJA</td>
+                  <td class="px-4 py-3 text-right whitespace-nowrap">${rp(s.totBel)}</td>
+                  <td class="no-print"></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>`;
+    }
+
+    function viewRAK(s) {
+      return `${toolbar()}
+        <div class="bg-white border border-[#dce5df] rounded-2xl p-5 shadow-sm print-card">
+          <div class="mb-4">
+            <h2 class="font-bold text-base">Rencana Pencairan Dana (RAK) TA ${state.tahun}</h2>
+            <p class="text-xs text-[#5c7068]">Estimasi pencairan anggaran per triwulan berdasarkan rincian belanja.</p>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm border-collapse min-w-[700px]">
+              <thead class="bg-[#f3f6f4] text-xs uppercase text-[#5c7068]">
+                <tr>
+                  <th class="px-3 py-2.5 text-left">Kegiatan</th>
+                  <th class="px-3 py-2.5 text-right">Total</th>
+                  <th class="px-3 py-2.5 text-right">TW I</th>
+                  <th class="px-3 py-2.5 text-right">TW II</th>
+                  <th class="px-3 py-2.5 text-right">TW III</th>
+                  <th class="px-3 py-2.5 text-right">TW IV</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[#dce5df]">
+                ${s.belList.map(r => {
+                  const t = jml(r), q = Math.round(t / 4);
+                  return `<tr><td class="px-3 py-2.5 font-medium">${esc(r.kegiatan)}</td><td class="px-3 py-2.5 text-right font-bold">${rp(t)}</td><td class="px-3 py-2.5 text-right">${rp(q)}</td><td class="px-3 py-2.5 text-right">${rp(q)}</td><td class="px-3 py-2.5 text-right">${rp(q)}</td><td class="px-3 py-2.5 text-right">${rp(t - q*3)}</td></tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>`;
+    }
+
+    function viewRingkasan1a(s, heading) {
+      return `${toolbar()}
+        <div class="bg-white border border-[#dce5df] rounded-2xl p-6 shadow-sm print-card">
+          <div class="text-center mb-5">
+            <div class="text-sm font-extrabold uppercase tracking-wide">${heading || 'RINGKASAN APBDes 1a'}</div>
+            <div class="text-xs text-[#5c7068]">PEMERINTAH DESA ${state.desa.nama} — TAHUN ANGGARAN ${state.tahun}</div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm border-collapse">
+              <thead class="bg-[#09473a] text-white text-xs">
+                <tr><th class="px-4 py-2.5 text-left w-28">Kode</th><th class="px-4 py-2.5 text-left">Uraian</th><th class="px-4 py-2.5 text-right w-48">Anggaran (Rp)</th></tr>
+              </thead>
+              <tbody class="divide-y divide-[#dce5df]">
+                <tr class="bg-[#e1f2ea] font-bold"><td class="px-4 py-2.5">4.</td><td class="px-4 py-2.5">PENDAPATAN</td><td class="px-4 py-2.5 text-right">${rp(s.totPend)}</td></tr>
+                <tr class="bg-[#fdf2d6] font-bold"><td class="px-4 py-2.5">5.</td><td class="px-4 py-2.5">BELANJA</td><td class="px-4 py-2.5 text-right">${rp(s.totBel)}</td></tr>
+                <tr class="font-bold bg-slate-50"><td class="px-4 py-2.5"></td><td class="px-4 py-2.5 text-right">SURPLUS / (DEFISIT)</td><td class="px-4 py-2.5 text-right">${rp(s.surplus)}</td></tr>
+                <tr class="bg-[#e1f2ea] font-bold"><td class="px-4 py-2.5">6.</td><td class="px-4 py-2.5">PEMBIAYAAN NETTO</td><td class="px-4 py-2.5 text-right">${rp(s.netto)}</td></tr>
+                <tr class="bg-[#0f6b57] text-white font-extrabold"><td class="px-4 py-3"></td><td class="px-4 py-3 text-right">SiLPA TAHUN BERJALAN</td><td class="px-4 py-3 text-right">${rp(s.silpa)}</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>`;
+    }
+
+    function viewRingkasan1b(s, heading) {
+      const byBid = {};
+      Object.keys(BIDANG).forEach(k => byBid[k] = 0);
+      s.belList.forEach(r => byBid[r.bidang] = (byBid[r.bidang] || 0) + jml(r));
+      return `${toolbar()}
+        <div class="bg-white border border-[#dce5df] rounded-2xl p-6 shadow-sm print-card">
+          <div class="text-center mb-5">
+            <div class="text-sm font-extrabold uppercase tracking-wide">${heading || 'RINGKASAN APBDes 1b PER BIDANG'}</div>
+            <div class="text-xs text-[#5c7068]">DESA ${state.desa.nama} — TAHUN ANGGARAN ${state.tahun}</div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm border-collapse">
+              <thead class="bg-[#09473a] text-white text-xs">
+                <tr><th class="px-4 py-2.5 text-left w-24">Kode</th><th class="px-4 py-2.5 text-left">Bidang Belanja</th><th class="px-4 py-2.5 text-right w-48">Anggaran (Rp)</th></tr>
+              </thead>
+              <tbody class="divide-y divide-[#dce5df]">
+                ${Object.keys(BIDANG).map(k => `<tr><td class="px-4 py-2.5 font-mono font-bold text-[#0f6b57]">${k}</td><td class="px-4 py-2.5 font-medium">${BIDANG[k]}</td><td class="px-4 py-2.5 text-right font-bold">${rp(byBid[k])}</td></tr>`).join('')}
+              </tbody>
+              <tfoot class="bg-[#fdf2d6] font-extrabold text-[#6b4a00]">
+                <tr><td colspan="2" class="px-4 py-3 text-right">JUMLAH BELANJA</td><td class="px-4 py-3 text-right">${rp(s.totBel)}</td></tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>`;
+    }
+
+    function viewLampiran1c(s) {
+      return `${toolbar()}
+        <div class="bg-white border border-[#dce5df] rounded-2xl p-6 shadow-sm print-card">
+          <div class="text-center mb-4">
+            <div class="text-sm font-extrabold uppercase">LAMPIRAN 1c — PENJABARAN APBDes TA ${state.tahun}</div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs border-collapse min-w-[680px]">
+              <thead class="bg-[#f3f6f4]">
+                <tr><th class="p-2.5 text-left">Rekening</th><th class="p-2.5 text-left">Uraian Kegiatan / Rincian</th><th class="p-2.5 text-left">Sumber</th><th class="p-2.5 text-right">Anggaran</th></tr>
+              </thead>
+              <tbody class="divide-y divide-[#dce5df]">
+                <tr class="bg-[#e1f2ea] font-bold"><td colspan="4" class="p-2.5">PENDAPATAN DESA</td></tr>
+                ${s.pendList.map(r => `<tr><td class="p-2.5 font-mono">${esc(r.rek)}</td><td class="p-2.5">${esc(r.uraian)}</td><td class="p-2.5">${esc(r.sumber)}</td><td class="p-2.5 text-right font-bold">${rp(jml(r))}</td></tr>`).join('')}
+                <tr class="bg-[#fdf2d6] font-bold"><td colspan="4" class="p-2.5">BELANJA DESA</td></tr>
+                ${s.belList.map(r => `<tr><td class="p-2.5 font-mono">${esc(r.rek)}</td><td class="p-2.5">${esc(r.kegiatan)} — ${esc(r.uraian)}</td><td class="p-2.5">${esc(r.sumber)}</td><td class="p-2.5 text-right font-bold">${rp(jml(r))}</td></tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>`;
+    }
+
+    function viewPerdes(kind, s) {
+      const isPerdes = kind === 'rdes';
+      const nomor = isPerdes ? state.doc.rdesNomor : state.doc.rkdNomor;
+      const tgl = isPerdes ? state.doc.rdesTgl : state.doc.rkdTgl;
+      return `${toolbar()}
+        <div class="bg-white border border-[#dce5df] rounded-2xl p-4 mb-4 flex flex-wrap gap-3 items-end no-print">
+          <label class="text-xs font-semibold text-[#5c7068]">Nomor ${isPerdes?'Perdes':'Perkades'}
+            <input value="${esc(nomor)}" oninput="state.doc['${isPerdes?'rdesNomor':'rkdNomor'}']=this.value;syncToGAS('doc',state.doc);renderDocOnly()" class="mt-1 block w-36 px-3 py-1.5 rounded-lg border border-[#dce5df] text-sm text-[#132a24]">
+          </label>
+          <label class="text-xs font-semibold text-[#5c7068]">Tanggal Penetapan
+            <input value="${esc(tgl)}" oninput="state.doc['${isPerdes?'rdesTgl':'rkdTgl'}']=this.value;syncToGAS('doc',state.doc);renderDocOnly()" class="mt-1 block w-48 px-3 py-1.5 rounded-lg border border-[#dce5df] text-sm text-[#132a24]">
+          </label>
+        </div>
+        <div id="docPreview" class="doc-paper bg-white border border-[#dce5df] rounded-2xl p-6 md:p-10 shadow-sm max-w-4xl mx-auto">
+          ${buildDocHTML(kind, s)}
+        </div>`;
+    }
+
+    function renderDocOnly() {
+      const el = $('#docPreview');
+      if (el) el.innerHTML = buildDocHTML(state.view, getSummary());
+    }
+
+    function buildDocHTML(kind, s) {
+      const isPerdes = kind === 'rdes';
+      const nomor = isPerdes ? state.doc.rdesNomor : state.doc.rkdNomor;
+      const tgl = isPerdes ? state.doc.rdesTgl : state.doc.rkdTgl;
+      return `
+        <div class="text-center font-bold uppercase leading-snug mb-6">
+          <div>KEPALA DESA ${state.desa.nama}</div>
+          <div>KECAMATAN ${state.desa.kec} KABUPATEN ${state.desa.kab}</div>
+          <div class="mt-3">${isPerdes ? 'PERATURAN DESA' : 'PERATURAN KEPALA DESA'} ${state.desa.nama}</div>
+          <div>NOMOR ${esc(nomor || '....')} TAHUN ${state.tahun - 1}</div>
+          <div class="mt-1">TENTANG</div>
+          <div>${isPerdes ? 'ANGGARAN PENDAPATAN DAN BELANJA DESA' : 'PENJABARAN ANGGARAN PENDAPATAN DAN BELANJA DESA'}</div>
+          <div>TAHUN ANGGARAN ${state.tahun}</div>
+        </div>
+        <div class="text-center font-bold my-4">MEMUTUSKAN:</div>
+        <div class="text-center font-bold mb-2">Pasal 1</div>
+        <p class="text-justify mb-3">${isPerdes ? 'Anggaran Pendapatan dan Belanja Desa' : 'Penjabaran Anggaran Pendapatan dan Belanja Desa'} Tahun Anggaran ${state.tahun} adalah sebagai berikut:</p>
+        <div class="space-y-1.5 max-w-lg mx-auto text-sm my-4">
+          <div class="flex justify-between"><span>1. Pendapatan Desa</span><span class="font-bold">${rp(s.totPend)}</span></div>
+          <div class="flex justify-between"><span>2. Belanja Desa</span><span class="font-bold">${rp(s.totBel)}</span></div>
+          <div class="flex justify-between border-t border-black pt-1 font-bold"><span>Surplus / (Defisit)</span><span>${rp(s.surplus)}</span></div>
+          <div class="flex justify-between pt-2"><span>3. Pembiayaan Netto</span><span class="font-bold">${rp(s.netto)}</span></div>
+          <div class="flex justify-between border-t-2 border-black pt-1.5 font-bold"><span>Sisa Lebih Pembiayaan Anggaran</span><span>${rp(s.silpa)}</span></div>
+        </div>
+        <div class="flex justify-end mt-12">
+          <div class="text-center w-64">
+            <div>Ditetapkan di ${state.desa.nama}</div>
+            <div>Pada tanggal ${esc(tgl)}</div>
+            <div class="font-bold mt-2">KEPALA DESA ${state.desa.nama}</div>
+            <div class="h-16"></div>
+            <div class="font-bold underline">${state.desa.kades}</div>
+          </div>
+        </div>`;
+    }
+
+    function viewBPD(s) {
+      return `${toolbar()}
+        <div class="bg-white border border-[#dce5df] rounded-2xl p-6 shadow-sm max-w-3xl space-y-4">
+          <h2 class="font-bold text-base text-[#0f6b57]">Berita Acara Musyawarah BPD</h2>
+          <label class="block text-xs font-semibold text-[#5c7068]">Tanggal Musyawarah
+            <input value="${esc(state.doc.bpdTanggal)}" oninput="state.doc.bpdTanggal=this.value;syncToGAS('doc',state.doc)" class="mt-1 w-full px-3.5 py-2 rounded-xl border border-[#dce5df] text-sm text-[#132a24]">
+          </label>
+          <label class="block text-xs font-semibold text-[#5c7068]">Catatan / Kesepakatan BPD
+            <textarea rows="4" oninput="state.doc.bpdCatatan=this.value;syncToGAS('doc',state.doc)" class="mt-1 w-full px-3.5 py-2 rounded-xl border border-[#dce5df] text-sm text-[#132a24]">${esc(state.doc.bpdCatatan)}</textarea>
+          </label>
+          <div class="p-4 rounded-xl bg-[#f3f6f4] text-xs text-[#5c7068]">
+            Ringkasan yang disepakati: Pendapatan <b>${rp(s.totPend)}</b>, Belanja <b>${rp(s.totBel)}</b>, SiLPA <b>${rp(s.silpa)}</b>.
+          </div>
+        </div>`;
+    }
+
+    function viewProporsi(s) {
+      const nonOp = s.totBel - s.totOp;
+      const pctOp = s.totBel ? (s.totOp / s.totBel) * 100 : 0;
+      const ok = pctOp <= 30;
+      return `${toolbar()}
+        <div class="bg-white border border-[#dce5df] rounded-2xl p-6 shadow-sm print-card space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-bold text-base">Evaluasi Proporsi Belanja Operasional (BOP)</h2>
+              <p class="text-xs text-[#5c7068]">Batas maksimal belanja operasional adalah <b>30%</b> dari total belanja desa.</p>
+            </div>
+            <span class="px-3.5 py-1.5 rounded-full text-xs font-bold ${ok ? 'bg-[#e1f2ea] text-[#0f6b57]' : 'bg-red-100 text-[#b9382c]'}">
+              ${ok ? 'Memenuhi Batas Maksimal' : 'Melebihi Batas 30%'}
+            </span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="p-4 rounded-xl bg-[#f3f6f4]"><div class="text-xs text-[#5c7068]">Total Belanja</div><div class="text-lg font-extrabold mt-0.5">${rp(s.totBel)}</div></div>
+            <div class="p-4 rounded-xl bg-[#fdf2d6]"><div class="text-xs text-[#6b4a00]">Operasional (${pctOp.toFixed(2)}%)</div><div class="text-lg font-extrabold text-[#6b4a00] mt-0.5">${rp(s.totOp)}</div></div>
+            <div class="p-4 rounded-xl bg-[#e1f2ea]"><div class="text-xs text-[#0f6b57]">Non Operasional (${(100-pctOp).toFixed(2)}%)</div><div class="text-lg font-extrabold text-[#0f6b57] mt-0.5">${rp(nonOp)}</div></div>
+          </div>
+        </div>`;
+    }
+
+    function viewInfografis(s) {
+      const byBid = Object.keys(BIDANG).map(k => ({
+        kode: k, nama: BIDANG[k],
+        val: s.belList.filter(r => r.bidang === k).reduce((a, x) => a + jml(x), 0)
+      }));
+      const mx = Math.max(...byBid.map(b => b.val), 1);
+      return `${toolbar()}
+        <div class="rounded-3xl bg-gradient-to-br from-[#09473a] via-[#0f6b57] to-[#137c65] text-white p-6 md:p-8 shadow-xl print-card">
+          <div class="text-center mb-6">
+            <div class="inline-block px-3 py-1 rounded-full bg-[#e3a62b] text-[#3a2a00] text-xs font-extrabold tracking-wide mb-2">TRANSPARANSI ANGGARAN</div>
+            <h2 class="text-2xl md:text-3xl font-extrabold">APBDes ${state.desa.nama} TA ${state.tahun}</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+            <div class="bg-white/10 backdrop-blur rounded-2xl p-5 text-center border border-white/15">
+              <div class="text-xs uppercase tracking-wider text-[#cde8dc]">Pendapatan Desa</div>
+              <div class="text-2xl font-extrabold text-[#ffd76a] mt-1">${rp(s.totPend)}</div>
+            </div>
+            <div class="bg-white/10 backdrop-blur rounded-2xl p-5 text-center border border-white/15">
+              <div class="text-xs uppercase tracking-wider text-[#cde8dc]">Belanja Desa</div>
+              <div class="text-2xl font-extrabold text-white mt-1">${rp(s.totBel)}</div>
+            </div>
+            <div class="bg-white/10 backdrop-blur rounded-2xl p-5 text-center border border-white/15">
+              <div class="text-xs uppercase tracking-wider text-[#cde8dc]">Pembiayaan Netto</div>
+              <div class="text-2xl font-extrabold text-[#a7f3d0] mt-1">${rp(s.netto)}</div>
+            </div>
+          </div>
+          <div class="bg-white/10 backdrop-blur rounded-2xl p-5 border border-white/15 space-y-3">
+            <div class="font-bold text-sm uppercase tracking-wider text-[#ffd76a] mb-2">Rincian Belanja per Bidang</div>
+            ${byBid.map(b => `
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1">
+                  <span>${b.kode}. ${b.nama}</span>
+                  <span>${rp(b.val)}</span>
+                </div>
+                <div class="h-2.5 rounded-full bg-black/20 overflow-hidden">
+                  <div class="h-full rounded-full bg-[#e3a62b]" style="width:${(b.val / mx) * 100}%"></div>
+                </div>
+              </div>`).join('')}
+          </div>
+        </div>`;
+    }
+
+    // =========================================================================
+    // 8. MODAL TAMBAH / UBAH DATA & PENGATURAN APPS SCRIPT
+    // =========================================================================
+    function openForm(kind, id) {
+      const list = state[kind];
+      const item = id ? list.find(x => x.id === id) : null;
+      const isBel = kind === 'bel';
+      const m = $('#modal');
+      m.innerHTML = `<form onsubmit="saveForm(event,'${kind}','${id || ''}')" class="p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-extrabold text-[#0f6b57]">${item ? 'Ubah' : 'Tambah'} ${isBel ? 'Belanja' : kind === 'pend' ? 'Pendapatan' : 'Pembiayaan'}</h3>
+          <button type="button" onclick="$('#modal').close()" class="text-[#5c7068] hover:text-black text-2xl leading-none">&times;</button>
+        </div>
+        ${isBel ? `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label class="block text-xs font-semibold text-[#5c7068]">Bidang
+            <select id="fBid" class="mt-1 w-full px-3 py-2 rounded-xl border border-[#dce5df] text-sm text-[#132a24]">
+              ${Object.keys(BIDANG).map(k => `<option value="${k}" ${item?.bidang===k?'selected':''}>${k} - ${BIDANG[k]}</option>`).join('')}
+            </select>
+          </label>
+          <label class="block text-xs font-semibold text-[#5c7068]">Nama Kegiatan
+            <input id="fKeg" required value="${esc(item?.kegiatan||'')}" class="mt-1 w-full px-3 py-2 rounded-xl border border-[#dce5df] text-sm text-[#132a24]">
+          </label>
+        </div>` : ''}
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label class="block text-xs font-semibold text-[#5c7068]">Kode Rekening
+            <input id="fRek" required value="${esc(item?.rek || (isBel?'5.2.1.01':kind==='pend'?'4.2.1.01':'6.1.1.01'))}" class="mt-1 w-full px-3 py-2 rounded-xl border border-[#dce5df] text-sm text-[#132a24]">
+          </label>
+          <label class="block text-xs font-semibold text-[#5c7068]">Sumber Dana
+            <select id="fSbr" class="mt-1 w-full px-3 py-2 rounded-xl border border-[#dce5df] text-sm text-[#132a24]">
+              ${SUMBER_DANA.map(([c,n]) => `<option value="${c}" ${item?.sumber===c?'selected':''}>${c} - ${n}</option>`).join('')}
+            </select>
+          </label>
+        </div>
+        <label class="block text-xs font-semibold text-[#5c7068]">Uraian
+          <input id="fUr" required value="${esc(item?.uraian||'')}" class="mt-1 w-full px-3 py-2 rounded-xl border border-[#dce5df] text-sm text-[#132a24]">
+        </label>
+        <div class="grid grid-cols-3 gap-3">
+          <label class="block text-xs font-semibold text-[#5c7068]">Volume
+            <input id="fVol" type="number" step="any" required value="${item?.volume ?? 1}" class="mt-1 w-full px-3 py-2 rounded-xl border border-[#dce5df] text-sm text-[#132a24]">
+          </label>
+          <label class="block text-xs font-semibold text-[#5c7068]">Satuan
+            <input id="fSat" required value="${esc(item?.satuan||'Paket')}" class="mt-1 w-full px-3 py-2 rounded-xl border border-[#dce5df] text-sm text-[#132a24]">
+          </label>
+          <label class="block text-xs font-semibold text-[#5c7068]">Harga Satuan
+            <input id="fHrg" type="number" required value="${item?.harga ?? ''}" class="mt-1 w-full px-3 py-2 rounded-xl border border-[#dce5df] text-sm text-[#132a24]">
+          </label>
+        </div>
+        ${isBel ? `<label class="flex items-center gap-2 text-xs font-semibold text-[#132a24] cursor-pointer">
+          <input type="checkbox" id="fOp" ${item?.operasional ? 'checked' : ''} class="w-4 h-4 accent-[#0f6b57]">
+          Hitung sebagai Belanja Operasional (BOP - batas 30%)
+        </label>` : ''}
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="$('#modal').close()" class="px-4 py-2 rounded-xl border border-[#dce5df] text-sm font-semibold">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-[#0f6b57] hover:bg-[#09473a] text-white text-sm font-semibold">Simpan</button>
+        </div>
+      </form>`;
+      m.showModal();
+    }
+
+    function saveForm(e, kind, id) {
+      e.preventDefault();
+      const obj = {
+        id: id || kind[0].toUpperCase() + Date.now().toString(36),
+        tahun: state.tahun,
+        versi: state.versi,
+        rek: $('#fRek').value.trim(),
+        sumber: $('#fSbr').value,
+        uraian: $('#fUr').value.trim(),
+        volume: Number($('#fVol').value) || 0,
+        satuan: $('#fSat').value.trim(),
+        harga: Number($('#fHrg').value) || 0
+      };
+      if (kind === 'bel') {
+        obj.bidang = $('#fBid').value;
+        obj.kegiatan = $('#fKeg').value.trim();
+        obj.operasional = $('#fOp').checked;
+      }
+      const idx = state[kind].findIndex(x => x.id === obj.id);
+      if (idx >= 0) state[kind][idx] = obj;
+      else state[kind].push(obj);
+      $('#modal').close();
+      render();
+      syncToGAS(kind, state[kind]);
+      toast('Data berhasil disimpan');
+    }
+
+    function deleteItem(kind, id) {
+      state[kind] = state[kind].filter(x => x.id !== id);
+      render();
+      syncToGAS(kind, state[kind]);
+      toast('Data dihapus');
+    }
+
+    function openSettings() {
+      const m = $('#modal');
+      m.innerHTML = `<form onsubmit="saveGasUrl(event)" class="p-6 space-y-4">
+        <h3 class="text-lg font-extrabold text-[#0f6b57]">Koneksi Google Apps Script</h3>
+        <p class="text-xs text-[#5c7068]">Aplikasi ini dijalankan di <b>Vercel (GitHub)</b>. Masukkan URL Web App Google Apps Script Anda sebagai database penyimpanan data.</p>
+        <label class="block text-xs font-semibold text-[#5c7068]">URL Web App Apps Script (berakhiran /exec)
+          <input id="fGasUrl" type="url" placeholder="https://script.google.com/macros/s/..../exec" value="${esc(state.gasUrl)}" class="mt-1 w-full px-3 py-2 rounded-xl border border-[#dce5df] text-sm text-[#132a24]">
+        </label>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="$('#modal').close()" class="px-4 py-2 rounded-xl border border-[#dce5df] text-sm font-semibold">Tutup</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-[#0f6b57] text-white text-sm font-semibold">Simpan &amp; Sinkronkan</button>
+        </div>
+      </form>`;
+      m.showModal();
+    }
+
+    function saveGasUrl(e) {
+      e.preventDefault();
+      state.gasUrl = $('#fGasUrl').value.trim();
+      localStorage.setItem('sipena_gas_url', state.gasUrl);
+      $('#modal').close();
+      fetchFromGAS();
+      toast('URL Apps Script disimpan');
+    }
+
+    // Inisialisasi
+    render();
+    if (state.gasUrl) fetchFromGAS();
+  </script>
+</body>
+</html>
